@@ -56,6 +56,51 @@
             opacity: 0.9;
         }
 
+        .user-info-card {
+            background: #eef5fc;
+            border: 2px solid var(--secondary-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .user-info-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--secondary-color);
+        }
+
         .question-card {
             background: var(--card-bg);
             border-radius: 12px;
@@ -165,7 +210,7 @@
             padding: 25px;
             margin-top: 20px;
             text-align: center;
-            box-shadow: 0 4px 15 rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             border: 3px solid var(--primary-color);
         }
 
@@ -203,6 +248,18 @@
     </header>
 
     <form id="quiz-form">
+        <div class="user-info-card">
+            <h3>Datos del Participante</h3>
+            <div class="input-group">
+                <label for="student-name">Nombre y Apellido:</label>
+                <input type="text" id="student-name" placeholder="Ej. Juan Pérez" required>
+            </div>
+            <div class="input-group">
+                <label for="student-id">Expediente / Cédula:</label>
+                <input type="text" id="student-id" placeholder="Ej. 202310023" required>
+            </div>
+        </div>
+
         <div class="question-card">
             <p class="question-text">1. ¿Qué ecuación define completamente la ley del movimiento de una partícula P a lo largo de una línea recta?</p>
             <div class="options-container">
@@ -476,19 +533,16 @@
 
 <script>
     // --- CONFIGURACIÓN DE TELEGRAM ---
-    // Reemplaza estos valores con tus credenciales reales de Telegram
-    const TELEGRAM_TOKEN = 'TU_TOKEN_DE_TELEGRAM_AQUÍ';
-    const CHAT_ID = 'TU_CHAT_ID_AQUÍ';
+    const TELEGRAM_TOKEN = '8712021546:AAGZ49gjvtK_Dy0sSuVuGtX7-AcYHThdPk0';
+    const CHAT_ID = '1939802250';
 
     // Gestión visual de la selección táctil de opciones
     document.querySelectorAll('.option-label input').forEach(input => {
         input.addEventListener('change', function() {
-            // Limpiar la clase de selección previa del mismo bloque
             const container = this.closest('.options-container');
             container.querySelectorAll('.option-label').forEach(label => {
                 label.classList.remove('selected-ui');
             });
-            // Añadir al seleccionado actual
             if(this.checked) {
                 this.closest('.option-label').classList.add('selected-ui');
             }
@@ -496,6 +550,15 @@
     });
 
     function evaluateQuiz() {
+        // Capturar y validar datos del participante
+        const nombre = document.getElementById('student-name').value.trim();
+        const expediente = document.getElementById('student-id').value.trim();
+
+        if (!nombre || !expediente) {
+            alert("Por favor, rellene sus datos (Nombre y Expediente) antes de evaluar el cuestionario.");
+            return;
+        }
+
         // Clave de respuestas correctas
         const answers = {
             q1: 'B', q2: 'C', q3: 'B', q4: 'B', q5: 'B',
@@ -514,11 +577,11 @@
         
         if (respondidas < totalQuestions) {
             if (!confirm("No has respondido todas las preguntas. ¿Deseas evaluar y enviar el cuestionario de todas formas?")) {
-                return; // Cancela la evaluación si el usuario decide no continuar
+                return;
             }
         }
 
-        // Reiniciar estilos visuales de calificaciones previas si existieran
+        // Reiniciar estilos visuales de calificaciones previas
         document.querySelectorAll('.option-label').forEach(label => {
             label.classList.remove('correct-answer', 'incorrect-answer');
         });
@@ -529,10 +592,8 @@
             const selectedOption = form.elements[questionName].value;
             const correctOptionValue = answers[questionName];
 
-            // Buscar todas las opciones de esta pregunta para pintar la retroalimentación
             const labels = form.elements[questionName][0].closest('.options-container').querySelectorAll('.option-label');
             
-            // Pintar la opción que es correcta reglamentariamente
             labels.forEach(label => {
                 const input = label.querySelector('input');
                 if (input.value === correctOptionValue) {
@@ -548,14 +609,13 @@
             }
         }
 
-        // Mostrar panel de resultados e indicar la puntuación
+        // Mostrar panel de resultados
         const resultModal = document.getElementById('result-modal');
         const scoreText = document.getElementById('score-text');
         const feedbackText = document.getElementById('feedback-text');
 
         scoreText.innerText = score + " / " + totalQuestions;
         
-        // Mensaje de feedback según rendimiento
         if (score === 10) {
             feedbackText.innerText = "¡Excelente! Has comprendido a la perfección todos los fundamentos teóricos.";
             feedbackText.style.color = "var(--success-color)";
@@ -568,20 +628,21 @@
         }
 
         resultModal.style.display = 'block';
-
-        // Scroll suave hacia los resultados en móviles
         resultModal.scrollIntoView({ behavior: 'smooth' });
 
         // ========================================================
         //             ENVÍO ASÍNCRONO A TELEGRAM
         // ========================================================
         
-        // Calcular nota base 20 puntos
         const notaSobre20 = (score / totalQuestions) * 20; 
 
-        // Formatear mensaje usando Markdown básico
+        // Formatear mensaje incluyendo los datos del participante
         const mensajeTelegram = `
-📝 *Cuestionario: Cinemática (MRU y Circular)*
+👤 *Datos del Participante:*
+• *Nombre:* ${nombre}
+• *Expediente:* ${expediente}
+
+📝 *Cuestionario:* Cinemática (MRU y Circular)
 📊 *Puntuación:* ${score} / ${totalQuestions} correctas.
 🎯 *Nota Final:* ${notaSobre20.toFixed(1)} / 20
 📅 *Fecha:* ${new Date().toLocaleString()}
