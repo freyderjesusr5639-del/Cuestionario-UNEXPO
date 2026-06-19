@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Cinemática - Fundamentos Teóricos</title>
+    <style>
+        :root {
+            --primary-color: #2b4c7e;
+            --secondary-color: #4a90e2;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --success-color: #2e7d32;
+            --error-color: #c62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 15px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding-bottom: 30px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: block;
+            position: relative;
+            padding: 12px 12px 12px 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #fbfbfb;
+        }
+
+        .option-label:active {
+            transform: scale(0.98);
+        }
+
+        .option-label input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Indicador personalizado de radio */
+        .checkmark {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            height: 18px;
+            width: 18px;
+            background-color: #fff;
+            border: 2px solid #b0bec5;
+            border-radius: 50%;
+        }
+
+        .option-label input:checked ~ .checkmark {
+            border-color: var(--secondary-color);
+            background-color: var(--secondary-color);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+            top: 4px;
+            left: 4px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .option-label input:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .option-label.selected-ui {
+            border-color: var(--secondary-color);
+            background-color: #eef5fc;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.2s;
+        }
+
+        .submit-btn:active {
+            background-color: #1a3050;
+        }
+
+        #result-modal {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15 rgba(0,0,0,0.15);
+            border: 3px solid var(--primary-color);
+        }
+
+        .score-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        /* Estilos de retroalimentación post-entrega */
+        .correct-answer {
+            border-color: var(--success-color) !important;
+            background-color: #e8f5e9 !important;
+        }
+        
+        .incorrect-answer {
+            border-color: var(--error-color) !important;
+            background-color: #ffebee !important;
+        }
+
+        .math {
+            font-family: "Times New Roman", Times, serif;
+            font-style: italic;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cinemática del Movimiento</h1>
+        <p>Sección 1: Fundamentos Teóricos y Conceptuales (MRU y Circular)</p>
+    </header>
+
+    <form id="quiz-form">
+        <div class="question-card">
+            <p class="question-text">1. ¿Qué ecuación define completamente la ley del movimiento de una partícula P a lo largo de una línea recta?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q1" value="A">
+                    <span class="checkmark"></span>
+                    <span class="math">v = ds / dt</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="B">
+                    <span class="checkmark"></span>
+                    <span class="math">s = f(t)</span>, donde <span class="math">t ≥ 0</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="C">
+                    <span class="checkmark"></span>
+                    <span class="math">a = dv / dt</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q1" value="D">
+                    <span class="checkmark"></span>
+                    <span class="math">θ = f(t)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">2. Si en un instante dado la velocidad v de una partícula es mayor que cero (v > 0), ¿en qué dirección se mueve?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q2" value="A">
+                    <span class="checkmark"></span>
+                    En la dirección decreciente del espacio <span class="math">s</span>.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="B">
+                    <span class="checkmark"></span>
+                    Permanecerá estacionaria en un punto fijo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="C">
+                    <span class="checkmark"></span>
+                    En la dirección creciente del espacio <span class="math">s</span>.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q2" value="D">
+                    <span class="checkmark"></span>
+                    En una dirección perpendicular a la trayectoria.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">3. ¿Qué condición cinemática se cumple exactamente cuando un cuerpo se encuentra en un estado de reposo instantáneo?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q3" value="A">
+                    <span class="checkmark"></span>
+                    La aceleración es igual a cero (<span class="math">a = 0</span>).
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="B">
+                    <span class="checkmark"></span>
+                    La velocidad es igual a cero (<span class="math">v = 0</span>).
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="C">
+                    <span class="checkmark"></span>
+                    El espacio recorrido es nulo (<span class="math">s = 0</span>).
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q3" value="D">
+                    <span class="checkmark"></span>
+                    La aceleración angular es constante.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">4. ¿Cuál de las siguientes expresiones representa correctamente la aceleración en términos de derivadas de la posición?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q4" value="A">
+                    <span class="checkmark"></span>
+                    La primera derivada de la posición con respecto al tiempo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q4" value="B">
+                    <span class="checkmark"></span>
+                    La segunda derivada de la posición con respecto al tiempo (<span class="math">d²s / dt²</span>).
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q4" value="C">
+                    <span class="checkmark"></span>
+                    La integral de la velocidad con respecto al tiempo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q4" value="D">
+                    <span class="checkmark"></span>
+                    La derivada de la aceleración angular.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">5. De acuerdo con la teoría expuesta, si la aceleración es menor que cero (a < 0), se concluye matemáticamente que:</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q5" value="A">
+                    <span class="checkmark"></span>
+                    La velocidad <span class="math">v</span> aumenta.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q5" value="B">
+                    <span class="checkmark"></span>
+                    La velocidad <span class="math">v</span> disminuye.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q5" value="C">
+                    <span class="checkmark"></span>
+                    El cuerpo cambia inmediatamente el sentido de su marcha.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q5" value="D">
+                    <span class="checkmark"></span>
+                    La trayectoria se vuelve circular de manera automática.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">6. ¿Bajo qué criterio específico se determina analíticamente que la celeridad (módulo de la velocidad) de una partícula está aumentando?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q6" value="A">
+                    <span class="checkmark"></span>
+                    Cuando la velocidad y la aceleración tienen signos contrarios.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q6" value="B">
+                    <span class="checkmark"></span>
+                    Cuando la velocidad es positiva y la aceleración es negativa.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q6" value="C">
+                    <span class="checkmark"></span>
+                    Cuando la velocidad y la aceleración tienen el mismo signo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q6" value="D">
+                    <span class="checkmark"></span>
+                    Cuando la aceleración es nula e invariable.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">7. Si los vectores de velocidad y aceleración de un objeto poseen signos opuestos o contrarios, ¿qué le ocurre a su celeridad?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q7" value="A">
+                    <span class="checkmark"></span>
+                    La celeridad de la partícula disminuye.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q7" value="B">
+                    <span class="checkmark"></span>
+                    La celeridad de la partícula aumenta exponencialmente.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q7" value="C">
+                    <span class="checkmark"></span>
+                    La celeridad se mantiene constante sin alteraciones.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q7" value="D">
+                    <span class="checkmark"></span>
+                    La partícula pasa a describir un movimiento rectilíneo uniforme.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">8. En el movimiento circular, ¿qué representa la variable theta (θ) en la ley del movimiento θ = f(t)?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q8" value="A">
+                    <span class="checkmark"></span>
+                    El radio de la circunferencia medido en metros.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q8" value="B">
+                    <span class="checkmark"></span>
+                    La velocidad tangencial expresada en metros por segundo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q8" value="C">
+                    <span class="checkmark"></span>
+                    El ángulo en el centro (medido en radianes) barrido en el tiempo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q8" value="D">
+                    <span class="checkmark"></span>
+                    La cantidad total de vueltas o revoluciones por minuto.
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">9. ¿Cómo se define matemáticamente la velocidad angular instantánea (ω) de una partícula en una trayectoria circular?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q9" value="A">
+                    <span class="checkmark"></span>
+                    <span class="math">ω = d²θ / dt²</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q9" value="B">
+                    <span class="checkmark"></span>
+                    <span class="math">ω = dθ / dt</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q9" value="C">
+                    <span class="checkmark"></span>
+                    <span class="math">ω = ds / dt</span>
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q9" value="D">
+                    <span class="checkmark"></span>
+                    <span class="math">ω = θ · t</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="question-card">
+            <p class="question-text">10. ¿Cuál es el operador diferencial correcto para determinar la aceleración angular (α) en un movimiento circular?</p>
+            <div class="options-container">
+                <label class="option-label">
+                    <input type="radio" name="q10" value="A">
+                    <span class="checkmark"></span>
+                    La primera derivada de la velocidad angular con respecto al tiempo (<span class="math">dω / dt</span>).
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q10" value="B">
+                    <span class="checkmark"></span>
+                    La primera derivada del ángulo con respecto al tiempo.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q10" value="C">
+                    <span class="checkmark"></span>
+                    La multiplicación directa del ángulo por la velocidad.
+                </label>
+                <label class="option-label">
+                    <input type="radio" name="q10" value="D">
+                    <span class="checkmark"></span>
+                    El producto del radio por la velocidad angular instantánea.
+                </label>
+            </div>
+        </div>
+
+        <button type="button" class="submit-btn" onclick="evaluateQuiz()">Calcular Puntuación</button>
+    </form>
+
+    <div id="result-modal">
+        <h2>Resultado de la Evaluación</h2>
+        <div class="score-display" id="score-text">0 / 10</div>
+        <p id="feedback-text" style="font-weight: 600; margin-bottom: 10px;"></p>
+        <p style="font-size: 0.9rem; color: #666;">Las respuestas correctas han sido resaltadas en verde.</p>
+    </div>
+</div>
+
+<script>
+    // --- CONFIGURACIÓN DE TELEGRAM ---
+    // Reemplaza estos valores con tus credenciales reales de Telegram
+    const TELEGRAM_TOKEN = 'TU_TOKEN_DE_TELEGRAM_AQUÍ';
+    const CHAT_ID = 'TU_CHAT_ID_AQUÍ';
+
+    // Gestión visual de la selección táctil de opciones
+    document.querySelectorAll('.option-label input').forEach(input => {
+        input.addEventListener('change', function() {
+            // Limpiar la clase de selección previa del mismo bloque
+            const container = this.closest('.options-container');
+            container.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('selected-ui');
+            });
+            // Añadir al seleccionado actual
+            if(this.checked) {
+                this.closest('.option-label').classList.add('selected-ui');
+            }
+        });
+    });
+
+    function evaluateQuiz() {
+        // Clave de respuestas correctas
+        const answers = {
+            q1: 'B', q2: 'C', q3: 'B', q4: 'B', q5: 'B',
+            q6: 'C', q7: 'A', q8: 'C', q9: 'B', q10: 'A'
+        };
+
+        let score = 0;
+        const totalQuestions = 10;
+        const form = document.getElementById('quiz-form');
+
+        // Validación: Verificar si se han respondido todas las preguntas
+        let respondidas = 0;
+        for (let i = 1; i <= totalQuestions; i++) {
+            if (form.elements['q' + i].value) respondidas++;
+        }
+        
+        if (respondidas < totalQuestions) {
+            if (!confirm("No has respondido todas las preguntas. ¿Deseas evaluar y enviar el cuestionario de todas formas?")) {
+                return; // Cancela la evaluación si el usuario decide no continuar
+            }
+        }
+
+        // Reiniciar estilos visuales de calificaciones previas si existieran
+        document.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('correct-answer', 'incorrect-answer');
+        });
+
+        // Validar cada pregunta
+        for (let i = 1; i <= totalQuestions; i++) {
+            const questionName = 'q' + i;
+            const selectedOption = form.elements[questionName].value;
+            const correctOptionValue = answers[questionName];
+
+            // Buscar todas las opciones de esta pregunta para pintar la retroalimentación
+            const labels = form.elements[questionName][0].closest('.options-container').querySelectorAll('.option-label');
+            
+            // Pintar la opción que es correcta reglamentariamente
+            labels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input.value === correctOptionValue) {
+                    label.classList.add('correct-answer');
+                }
+                if (selectedOption && input.value === selectedOption && selectedOption !== correctOptionValue) {
+                    label.classList.add('incorrect-answer');
+                }
+            });
+
+            if (selectedOption === correctOptionValue) {
+                score++;
+            }
+        }
+
+        // Mostrar panel de resultados e indicar la puntuación
+        const resultModal = document.getElementById('result-modal');
+        const scoreText = document.getElementById('score-text');
+        const feedbackText = document.getElementById('feedback-text');
+
+        scoreText.innerText = score + " / " + totalQuestions;
+        
+        // Mensaje de feedback según rendimiento
+        if (score === 10) {
+            feedbackText.innerText = "¡Excelente! Has comprendido a la perfección todos los fundamentos teóricos.";
+            feedbackText.style.color = "var(--success-color)";
+        } else if (score >= 7) {
+            feedbackText.innerText = "¡Buen trabajo! Tienes bases sólidas, repasa los errores puntuales.";
+            feedbackText.style.color = "var(--secondary-color)";
+        } else {
+            feedbackText.innerText = "Se recomienda repasar la Sección 1 del archivo e intentar de nuevo.";
+            feedbackText.style.color = "var(--error-color)";
+        }
+
+        resultModal.style.display = 'block';
+
+        // Scroll suave hacia los resultados en móviles
+        resultModal.scrollIntoView({ behavior: 'smooth' });
+
+        // ========================================================
+        //             ENVÍO ASÍNCRONO A TELEGRAM
+        // ========================================================
+        
+        // Calcular nota base 20 puntos
+        const notaSobre20 = (score / totalQuestions) * 20; 
+
+        // Formatear mensaje usando Markdown básico
+        const mensajeTelegram = `
+📝 *Cuestionario: Cinemática (MRU y Circular)*
+📊 *Puntuación:* ${score} / ${totalQuestions} correctas.
+🎯 *Nota Final:* ${notaSobre20.toFixed(1)} / 20
+📅 *Fecha:* ${new Date().toLocaleString()}
+        `;
+
+        const urlTelegram = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+
+        fetch(urlTelegram, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                chat_id: CHAT_ID,
+                text: mensajeTelegram,
+                parse_mode: 'Markdown'
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                console.error('Error al enviar el reporte a Telegram.');
+            } else {
+                console.log('Reporte enviado a Telegram exitosamente.');
+            }
+        })
+        .catch(error => {
+            console.error('Error de red al conectar con Telegram:', error);
+        });
+    }
+</script>
+
+</body>
+</html>
